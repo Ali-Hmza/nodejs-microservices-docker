@@ -1,4 +1,6 @@
-FROM mongo
+FROM mongo:5.0.12
 
-COPY fixture.json /fixture.json
-CMD mongoimport --host db --db mydb --collection mycollection --type json --file /fixture.json --jsonArray
+WORKDIR /seed
+COPY fixture.json /seed/fixture.json
+
+CMD ["sh", "-c", "mongoimport --host db --port 27017 --db mydb --collection mycollection --jsonArray --file /seed/fixture.json && echo 'Seeded mydb.mycollection'"]

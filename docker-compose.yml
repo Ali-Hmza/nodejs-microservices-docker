@@ -1,54 +1,34 @@
-version: '3'
 services:
-
   db:
     image: mongo:5.0.12
     container_name: db
     ports:
-     - "4002:27017"
-    restart: always
+      - "4002:27017"
 
   db-fixture:
-    image: db-fixture
     build: ./db-fixture
     container_name: db-fixture
     depends_on:
       - db
-    
+    restart: "no"
+
   worker:
-    image: worker
-    build: 
-      context: ./worker
-      dockerfile: Dockerfile-dev
+    build: ./worker
     container_name: worker
-    volumes:
-     - ./tmp/npm:/root/.npm:z
-     - ./worker/src:/usr/src/app/src:z
     ports:
-     - "4001:80"
+      - "4001:80"
     environment:
-     - PORT=80
-     - DBHOST=mongodb://db:27017
-     - NODE_ENV=development
+      - PORT=80
+      - DBHOST=mongodb://db:27017
     depends_on:
-     - db
-    restart: always
+      - db
 
   gateway:
-    image: gateway
-    build: 
-      context: ./gateway
-      dockerfile: Dockerfile-dev
+    build: ./gateway
     container_name: gateway
-    volumes:
-     - ./tmp/npm:/root/.npm:z
-     - ./gateway/src:/usr/src/app/src:z
     ports:
-     - "4000:80"
+      - "4000:80"
     environment:
-     - PORT=80
-     - NODE_ENV=development
+      - PORT=80
     depends_on:
-     - worker
-    restart: always
-
+      - worker
